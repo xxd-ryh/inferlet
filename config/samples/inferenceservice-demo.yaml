@@ -1,0 +1,41 @@
+# One YAML, one OpenAI-compatible serving endpoint. This is the demo default:
+# no GPU, no weights download — swap model.uri to a real HF id when you have GPUs.
+apiVersion: inference.inferlet.io/v1alpha1
+kind: InferenceService
+metadata:
+  name: demo-model
+  namespace: inferlet-demo
+spec:
+  model:
+    uri: "mock://inferlet-demo"
+    name: "inferlet-demo"
+  replicas: 2
+  engine:
+    type: vllm
+    image: ghcr.io/xxd-ryh/inferlet-mockengine:v0.1.0
+  gatewayRoute: true
+---
+# Production-flavored example (commented): GPU shards + SLO autoscaling.
+#
+# apiVersion: inference.inferlet.io/v1alpha1
+# kind: InferenceService
+# metadata:
+#   name: qwen2.5-32b
+# spec:
+#   model:
+#     uri: "Qwen/Qwen2.5-32B-Instruct"
+#     name: "qwen2.5-32b"
+#     authSecret: "hf-token"          # key: HF_TOKEN
+#   replicas: 3
+#   autoscaling:
+#     minReplicas: 3
+#     maxReplicas: 12
+#     targetQueueDepth: 8             # scale out when pending > 8 per replica
+#   engine:
+#     type: vllm
+#     args: ["--enable-prefix-caching"]
+#   tensorParallel: 2
+#   resources:
+#     limits:
+#       nvidia.com/gpu: "2"
+#   gatewayRoute: true

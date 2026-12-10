@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" font-family="ui-monospace, Menlo, monospace">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill:#f6f8fa; stroke:#30363d; stroke-width:1.5; rx:10; }
+    .k8s { fill:#eef4fc; stroke:#3b6ea5; }
+    .hot { fill:#fdf3e7; stroke:#c17a2f; }
+    .t   { font-size:13px; fill:#1f2328; }
+    .tt  { font-size:14px; font-weight:bold; fill:#1f2328; }
+    .s   { font-size:11px; fill:#57606a; }
+    .flow{ stroke:#555; stroke-width:1.5; fill:none; marker-end:url(#arr); }
+  </style>
+
+  <text x="20" y="28" class="tt">inferlet architecture</text>
+
+  <!-- clients -->
+  <rect x="20" y="70" width="150" height="60" rx="10" class="box"/>
+  <text x="95" y="95" text-anchor="middle" class="t">OpenAI SDK /</text>
+  <text x="95" y="112" text-anchor="middle" class="t">your app</text>
+
+  <!-- gateway -->
+  <rect x="230" y="60" width="200" height="80" rx="10" class="hot"/>
+  <text x="330" y="85" text-anchor="middle" class="tt">inferlet-gateway</text>
+  <text x="330" y="103" text-anchor="middle" class="s">OpenAI-compatible API</text>
+  <text x="330" y="119" text-anchor="middle" class="s">prefix-cache-aware routing</text>
+
+  <!-- k8s frame -->
+  <rect x="480" y="40" width="380" height="330" rx="12" class="k8s"/>
+  <text x="500" y="65" class="tt" fill="#3b6ea5">Kubernetes cluster</text>
+
+  <!-- CRD -->
+  <rect x="500" y="80" width="160" height="56" rx="10" class="box"/>
+  <text x="580" y="103" text-anchor="middle" class="t">InferenceService</text>
+  <text x="580" y="120" text-anchor="middle" class="s">CRD (declarative)</text>
+
+  <!-- operator -->
+  <rect x="690" y="80" width="150" height="56" rx="10" class="box"/>
+  <text x="765" y="103" text-anchor="middle" class="t">inferlet-operator</text>
+  <text x="765" y="120" text-anchor="middle" class="s">reconciles YAML → pods</text>
+
+  <!-- engines -->
+  <rect x="510" y="170" width="130" height="66" rx="10" class="box"/>
+  <text x="575" y="196" text-anchor="middle" class="t">vLLM replica 1</text>
+  <text x="575" y="214" text-anchor="middle" class="s">KV cache: prefix A</text>
+
+  <rect x="660" y="170" width="130" height="66" rx="10" class="box"/>
+  <text x="725" y="196" text-anchor="middle" class="t">vLLM replica 2</text>
+  <text x="725" y="214" text-anchor="middle" class="s">KV cache: prefix B</text>
+
+  <rect x="510" y="260" width="130" height="66" rx="10" class="box"/>
+  <text x="575" y="286" text-anchor="middle" class="t">vLLM replica N</text>
+  <text x="575" y="304" text-anchor="middle" class="s">autoscaling: queue depth</text>
+
+  <!-- observability -->
+  <rect x="660" y="260" width="150" height="66" rx="10" class="box"/>
+  <text x="735" y="286" text-anchor="middle" class="t">Grafana dashboard</text>
+  <text x="735" y="304" text-anchor="middle" class="s">P95 · tokens/s · cache hit</text>
+
+  <!-- flows -->
+  <line x1="170" y1="100" x2="225" y2="100" class="flow"/>
+  <line x1="430" y1="100" x2="505" y2="115" class="flow"/>
+  <line x1="330" y1="140" x2="330" y2="152" class="flow"/>
+  <text x="338" y="152" class="s">same prefix → same replica</text>
+  <line x1="580" y1="136" x2="580" y2="165" class="flow"/>
+  <line x1="765" y1="136" x2="765" y2="165" class="flow"/>
+</svg>

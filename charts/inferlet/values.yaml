@@ -1,0 +1,30 @@
+# inferlet Helm values — defaults target the 5-minute kind demo; override for production.
+
+operator:
+  image: ghcr.io/xxd-ryh/inferlet-operator
+  tag: v0.1.0
+  replicaCount: 1
+
+gateway:
+  enabled: true
+  image: ghcr.io/xxd-ryh/inferlet-gateway
+  tag: v0.1.0
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  # Static backend list for standalone mode. When left empty, the gateway
+  # watches Services labeled inferlet.io/route=<model> (needs RBAC, see templates/gateway-rbac.yaml).
+  backends: []
+
+demo:
+  # Installs the zero-GPU mock engine so the quickstart works on any laptop.
+  enabled: true
+  image: ghcr.io/xxd-ryh/inferlet-mockengine
+  tag: v0.1.0
+
+grafana:
+  # Requires the kube-prometheus-stack CRDs (ServiceMonitor). Disabled by default
+  # so the demo cluster stays minimal; dashboards/grafana-llm-serving.json can be
+  # imported manually in any Grafana.
+  serviceMonitor: false

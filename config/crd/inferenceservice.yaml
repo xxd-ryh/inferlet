@@ -1,0 +1,83 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: inferenceservices.inference.inferlet.io
+spec:
+  group: inference.inferlet.io
+  names:
+    kind: InferenceService
+    listKind: InferenceServiceList
+    plural: inferenceservices
+    shortNames:
+      - isvc
+    singular: inferenceservice
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Ready
+          type: string
+          jsonPath: .status.readyReplicas
+        - name: Model
+          type: string
+          jsonPath: .spec.model.uri
+        - name: Endpoint
+          type: string
+          jsonPath: .status.endpoint
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [model]
+              properties:
+                model:
+                  type: object
+                  required: [uri]
+                  properties:
+                    uri:
+                      type: string
+                      description: HF hub id or pvc://claim/path
+                    name:
+                      type: string
+                      description: Public serving name for OpenAI API requests
+                    authSecret:
+                      type: string
+                      description: Secret name holding HF_TOKEN; never logged
+                replicas:
+                  type: integer
+                  minimum: 0
+                autoscaling:
+                  type: object
+                  properties:
+                    minReplicas: { type: integer, minimum: 0 }
+                    maxReplicas: { type: integer, minimum: 0 }
+                    targetQueueDepth: { type: integer, minimum: 1 }
+                engine:
+                  type: object
+                  properties:
+                    type: { type: string, enum: [vllm, sglang] }
+                    image: { type: string }
+                    args:
+                      type: array
+                      items: { type: string }
+                resources:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                tensorParallel:
+                  type: integer
+                  minimum: 1
+                gatewayRoute:
+                  type: boolean
+                  description: Register this service in the inferlet-gateway routing table
+            status:
+              type: object
+              x-kubernetes-preserve-unknown-fields: true

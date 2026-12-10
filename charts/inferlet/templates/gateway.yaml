@@ -1,0 +1,53 @@
+{{- if .Values.gateway.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inferlet-gateway
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: inferlet-gateway
+spec:
+  replicas: {{ .Values.gateway.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inferlet-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: inferlet-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: "{{ .Values.gateway.image }}:{{ .Values.gateway.tag }}"
+          env:
+            - name: GATEWAY_ADDR
+              value: ":8080"
+            {{- if .Values.gateway.backends }}
+            - name: BACKENDS
+              value: "{{ join "," .Values.gateway.backends }}"
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 3
+            timeoutSeconds: 2
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: "1", memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inferlet-gateway
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: {{ .Values.gateway.service.type }}
+  selector:
+    app.kubernetes.io/name: inferlet-gateway
+  ports:
+    - name: http
+      port: {{ .Values.gateway.service.port }}
+      targetPort: 8080
+{{- end }}

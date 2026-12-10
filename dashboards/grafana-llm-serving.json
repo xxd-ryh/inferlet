@@ -1,0 +1,74 @@
+{
+  "title": "inferlet · LLM Serving",
+  "uid": "inferlet-serving",
+  "schemaVersion": 39,
+  "editable": true,
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request latency P50 / P95 / P99 (client-perceived, by route class)",
+      "description": "SLO is measured at the gateway (what the client sees), not per node.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(inferlet_gateway_request_duration_seconds_bucket[5m])) by (le, route))", "legendFormat": "P50 {{route}}" },
+        { "expr": "histogram_quantile(0.95, sum(rate(inferlet_gateway_request_duration_seconds_bucket[5m])) by (le, route))", "legendFormat": "P95 {{route}}" },
+        { "expr": "histogram_quantile(0.99, sum(rate(inferlet_gateway_request_duration_seconds_bucket[5m])) by (le, route))", "legendFormat": "P99 {{route}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Prefix-cache affinity hit ratio",
+      "description": "Share of requests routed by prefix affinity. Target >60% for chat workloads; this is the number that justifies inferlet.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(inferlet_gateway_prefix_cache_hits_total[5m])) / clamp_min(sum(rate(inferlet_gateway_prefix_cache_hits_total[5m])) + sum(rate(inferlet_gateway_prefix_cache_misses_total[5m])), 0.001)", "legendFormat": "hit ratio" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1, "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Requests by routing outcome",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(inferlet_gateway_requests_total[5m])) by (route)", "legendFormat": "{{route}}" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Engine: tokens/s (from engine /metrics, vLLM/SGLang native)",
+      "description": "Scrape engine pods with the Prometheus annotation prometheus.io/scrape.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(vllm:generation_tokens_total[1m])) by (pod)", "legendFormat": "{{pod}}" },
+        { "expr": "sum(rate(sglang:gen_throughput[1m])) by (pod)", "legendFormat": "{{pod}} (sglang)" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "gauge",
+      "title": "GPU utilization (DCGM, per node)",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        { "expr": "avg(DCGM_FI_DEV_GPU_UTIL) by (gpu,Hostname)", "legendFormat": "{{Hostname}} gpu{{gpu}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "max": 100, "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Pending queue depth (scale-out signal)",
+      "description": "inferlet autoscaling watches this, NOT GPU utilization.",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        { "expr": "sum(inferlet_gateway_backend_inflight) by (backend)", "legendFormat": "{{backend}}" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+apiVersion: v2
+name: inferlet
+description: Declarative LLM serving on Kubernetes — InferenceService CRD + OpenAI-compatible gateway + SLO dashboards.
+type: application
+version: 0.1.0
+appVersion: "v0.1.0"
+home: https://github.com/xxd-ryh/inferlet
+license: Apache-2.0
+keywords:
+  - llm
+  - inference
+  - vllm
+  - sglang
+  - kubernetes
+  - gateway
+maintainers:
+  - name: inferlet maintainers

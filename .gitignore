@@ -1,0 +1,22 @@
+# Binaries
+bin/
+*.exe
+
+# Go
+vendor/
+*.test
+*.out
+
+# Local dev
+.env
+*.kubeconfig
+demo/tmp/
+dist/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
